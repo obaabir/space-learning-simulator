@@ -1,0 +1,22 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      SLS_REDIS_URL: redis://redis:6379/0
+      SLS_DATA_DIR: /app/data
+      SLS_DISK_CACHE_DIR: /app/data/cache
+    volumes:
+      # Bundled fallbacks, benchmarks and the last-known-good disk cache.
+      - ./data:/app/data
+    depends_on:
+      - redis

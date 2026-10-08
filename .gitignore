@@ -1,0 +1,14 @@
+# Rust
+/crates/space_core/target/
+
+# Python
+__pycache__/
+.pytest_cache/
+/backend/.venv/
+/backend/.skyfield/
+
+# Runtime caches (last-known-good upstream responses)
+/data/cache/
+
+# Local tooling
+.env

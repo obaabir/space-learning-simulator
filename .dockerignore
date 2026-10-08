@@ -1,0 +1,8 @@
+**/__pycache__
+**/.pytest_cache
+backend/.venv
+backend/.skyfield
+frontend
+crates/space_core/target
+data/cache
+.git

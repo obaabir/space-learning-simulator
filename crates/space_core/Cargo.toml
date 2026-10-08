@@ -1,0 +1,31 @@
+[package]
+name = "space_core"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic, headless f64 physics core for the Space Learning Simulator"
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["std"]
+# `std` only adds conveniences; the physics itself is `no_std` + `alloc`.
+std = []
+# JSON (de)serialisation of mission configs/results.
+serde = ["dep:serde"]
+# WebAssembly bindings consumed by the Next.js frontend.
+wasm = ["std", "serde", "dep:wasm-bindgen", "dep:serde_json"]
+
+[dependencies]
+# Pure-Rust libm: identical bit-for-bit results on native and wasm32 targets.
+libm = "0.2"
+serde = { version = "1", default-features = false, features = ["derive", "alloc"], optional = true }
+serde_json = { version = "1", optional = true }
+wasm-bindgen = { version = "0.2", optional = true }
+
+[dev-dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
