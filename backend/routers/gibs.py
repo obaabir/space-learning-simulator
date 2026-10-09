@@ -30,13 +30,17 @@ LAYERS: dict[str, Layer] = {
     "VIIRS_SNPP_CorrectedReflectance_TrueColor": Layer("GoogleMapsCompatible_Level9", "jpg", 9, "image/jpeg"),
     "IMERG_Precipitation_Rate": Layer("GoogleMapsCompatible_Level6", "png", 6, "image/png"),
     "VIIRS_Black_Marble": Layer("GoogleMapsCompatible_Level8", "png", 8, "image/png", fixed_date="2016-01-01"),
+    "BlueMarble_ShadedRelief_Bathymetry": Layer(
+        "GoogleMapsCompatible_Level8", "jpeg", 8, "image/jpeg", fixed_date="2004-08-01"
+    ),
 }
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-# 1×1 transparent PNG: keeps the globe rendering when no tile is available.
+# 1×1 fully transparent PNG (RGBA 0,0,0,0): keeps the globe rendering when no
+# tile is available. tests/test_fallback.py checks the pixel really is clear.
 PLACEHOLDER_PNG = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg=="
 )
 
 

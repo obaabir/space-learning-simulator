@@ -106,3 +106,87 @@ pub fn export_oem(
         &points,
     ))
 }
+
+// ---------------------------------------------------------------- Story Campaign
+
+fn parse_json<T: serde::de::DeserializeOwned>(json: &str) -> Result<T, JsValue> {
+    serde_json::from_str(json).map_err(|e| JsValue::from_str(&alloc::format!("invalid input: {e}")))
+}
+
+/// "Intercept": Hohmann transfer between circular orbits (altitudes in m).
+#[wasm_bindgen]
+pub fn story_hohmann(alt1_m: f64, alt2_m: f64) -> Result<String, JsValue> {
+    to_json(&crate::rendezvous::hohmann(
+        R_EARTH + alt1_m,
+        R_EARTH + alt2_m,
+    ))
+}
+
+/// "Intercept": approach to a stand-off point and probe launch.
+#[wasm_bindgen]
+pub fn story_intercept(input_json: &str) -> Result<String, JsValue> {
+    let input: crate::rendezvous::InterceptInput = parse_json(input_json)?;
+    let plan = crate::rendezvous::plan_intercept(&input).ok_or_else(|| {
+        JsValue::from_str("transfer time is a whole number of orbits: no unique solution")
+    })?;
+    to_json(&plan)
+}
+
+/// "The Signal": radio link budget.
+#[wasm_bindgen]
+pub fn story_link_budget(input_json: &str) -> Result<String, JsValue> {
+    let input: crate::comms::LinkInput = parse_json(input_json)?;
+    to_json(&crate::comms::link_budget(&input))
+}
+
+/// "The Thaw": degree-day glacier melt.
+#[wasm_bindgen]
+pub fn story_glacier(input_json: &str) -> Result<String, JsValue> {
+    let input: crate::climate::GlacierInput = parse_json(input_json)?;
+    to_json(&crate::climate::glacier_melt(&input))
+}
+
+/// "The Thirst": sea-level change from ocean water removal.
+#[wasm_bindgen]
+pub fn story_ocean(rate_km3_per_day: f64, days: f64) -> Result<String, JsValue> {
+    to_json(&crate::climate::ocean_drawdown(rate_km3_per_day, days))
+}
+
+// ---------------------------------------------------------------- Launch site
+
+/// Launch-vehicle performance from a launch site (latitude in degrees).
+#[wasm_bindgen]
+pub fn vehicle_performance(
+    vehicle_json: &str,
+    target_altitude_m: f64,
+    latitude_deg: f64,
+    losses_ms: f64,
+) -> Result<String, JsValue> {
+    let v: crate::launch_vehicle::Vehicle = parse_json(vehicle_json)?;
+    to_json(&crate::launch_vehicle::performance(
+        &v,
+        target_altitude_m,
+        latitude_deg * DEG,
+        losses_ms,
+    ))
+}
+
+// ---------------------------------------------------------------- Rocket Builder game
+
+/// Mass, thrust and TWR summary for a rocket design.
+#[wasm_bindgen]
+pub fn rocket_summary(
+    vehicle_json: &str,
+    latitude_deg: f64,
+    throttle: f64,
+) -> Result<String, JsValue> {
+    let v: crate::rocket_flight::VehicleSpec = parse_json(vehicle_json)?;
+    to_json(&crate::rocket_flight::summarize(&v, latitude_deg, throttle))
+}
+
+/// Full 3D flight simulation (thrust, gravity, drag on wind-relative airspeed).
+#[wasm_bindgen]
+pub fn rocket_simulate(input_json: &str) -> Result<String, JsValue> {
+    let input: crate::rocket_flight::FlightInput = parse_json(input_json)?;
+    to_json(&crate::rocket_flight::simulate(&input))
+}

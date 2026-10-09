@@ -171,4 +171,39 @@ impl Mat3 {
         }
         Mat3(out)
     }
+
+    pub fn determinant(self) -> f64 {
+        let m = self.0;
+        m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+            - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+            + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+    }
+
+    /// Inverse by the adjugate; `None` if the matrix is (numerically) singular.
+    pub fn inverse(self) -> Option<Mat3> {
+        let m = self.0;
+        let det = self.determinant();
+        let scale = m
+            .iter()
+            .flatten()
+            .fold(0.0_f64, |a, &x| a.max(crate::math::abs(x)));
+        if crate::math::abs(det) <= 1e-14 * scale * scale * scale {
+            return None;
+        }
+        let c = |r0: usize, c0: usize, r1: usize, c1: usize| {
+            m[r0][c0] * m[r1][c1] - m[r0][c1] * m[r1][c0]
+        };
+        let adj = [
+            [c(1, 1, 2, 2), -c(0, 1, 2, 2), c(0, 1, 1, 2)],
+            [-c(1, 0, 2, 2), c(0, 0, 2, 2), -c(0, 0, 1, 2)],
+            [c(1, 0, 2, 1), -c(0, 0, 2, 1), c(0, 0, 1, 1)],
+        ];
+        let mut out = [[0.0; 3]; 3];
+        for i in 0..3 {
+            for j in 0..3 {
+                out[i][j] = adj[i][j] / det;
+            }
+        }
+        Some(Mat3(out))
+    }
 }

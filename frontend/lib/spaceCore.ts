@@ -12,9 +12,19 @@ interface SpaceCoreWasm {
   nodal_precession_deg_per_day(altitudeM: number, e: number, inclinationDeg: number): number;
   sun_synchronous_inclination_deg(altitudeM: number, e: number): number;
   export_oem(configJson: string, objectName: string, creationJd: number): string;
+  story_hohmann(alt1M: number, alt2M: number): string;
+  story_intercept(inputJson: string): string;
+  story_link_budget(inputJson: string): string;
+  story_glacier(inputJson: string): string;
+  story_ocean(rateKm3PerDay: number, days: number): string;
+  vehicle_performance(vehicleJson: string, targetAltitudeM: number, latitudeDeg: number, lossesMs: number): string;
+  rocket_summary(vehicleJson: string, latitudeDeg: number, throttle: number): string;
+  rocket_simulate(inputJson: string): string;
 }
 
 let loading: Promise<SpaceCoreWasm> | null = null;
+
+export type { SpaceCoreWasm };
 
 export function loadSpaceCore(): Promise<SpaceCoreWasm> {
   loading ??= (async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { buildConfig, defaultConfig, fetchWeather, jdToDate, loadSpaceCore, runMission } from "@/lib/spaceCore";
@@ -92,7 +93,13 @@ export default function Simulator() {
             Design a satellite that can image the June 2022 Sylhet Basin floods · epoch {epochIso.slice(0, 10)}
           </p>
         </div>
-        <label className="ml-auto flex items-center gap-2 text-xs text-slate-300">
+        <Link href="/launch-site" className="ml-auto rounded-md border border-sky-700 px-3 py-1 text-xs text-sky-300 hover:bg-sky-950/40">
+          Texas launch site →
+        </Link>
+        <Link href="/story" className="rounded-md border border-amber-700 px-3 py-1 text-xs text-amber-300 hover:bg-amber-950/40">
+          Story: The Thaw →
+        </Link>
+        <label className="flex items-center gap-2 text-xs text-slate-300">
           <input type="checkbox" checked={dayNight} onChange={(e) => setDayNight(e.target.checked)} className="accent-sky-400" />
           Day/night
         </label>

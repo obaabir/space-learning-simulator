@@ -1,0 +1,11 @@
+{
+  "_comment": "Baseline raw-material prices (USD per kg) used when no live price is available. Educational estimates, not quotes. Edit freely.",
+  "materials": {
+    "aluminum": { "usd_per_kg": 2.6, "live_key": "aluminum", "note": "Aluminium alloy feedstock (LME-type price basis)" },
+    "copper": { "usd_per_kg": 9.6, "live_key": "copper", "note": "Copper (combustion-chamber liners)" },
+    "nickel": { "usd_per_kg": 16.5, "live_key": "nickel", "note": "Nickel (superalloy base metal)" },
+    "titanium": { "usd_per_kg": 12.0, "live_key": null, "note": "Titanium ingot (no live source configured)" },
+    "stainless_steel": { "usd_per_kg": 3.2, "live_key": null, "note": "300-series stainless sheet (no live source configured)" },
+    "carbon_composite": { "usd_per_kg": 32.0, "live_key": null, "note": "Aerospace carbon-fibre prepreg (no live source configured)" }
+  }
+}

@@ -113,3 +113,44 @@ def test_aoi_and_floods(client_factory):
         assert aoi["properties"]["bbox"] == [91.0, 24.0, 92.6, 25.3]
         assert client.get("/api/floods/sylhet-2022").status_code == 404
         assert client.get("/api/health").json()["cache"] == "memory"
+
+
+USGS_TILE = "/api/usgs/imagery/16/27520/15014"
+USGS_URL = f"{settings.usgs_imagery_url}/tile/16/27520/15014"
+
+
+@respx.mock
+def test_usgs_imagery_upstream_and_outage(client_factory):
+    respx.get(USGS_URL).mock(return_value=httpx.Response(200, content=JPEG, headers={"content-type": "image/jpeg"}))
+    with client_factory() as client:
+        r = client.get(USGS_TILE)
+    assert r.status_code == 200 and r.content == JPEG
+    assert r.headers["x-data-source"] == "upstream"
+
+    respx.get(USGS_URL).mock(return_value=httpx.Response(503))
+    respx.get(USGS_URL.replace("15014", "15015")).mock(return_value=httpx.Response(429))
+    with client_factory() as client:
+        assert client.get(USGS_TILE).headers["x-data-source"] == "stale-disk"
+        r = client.get("/api/usgs/imagery/16/27520/15015")
+    assert r.status_code == 200 and r.headers["x-data-source"] == "placeholder"
+
+
+def test_usgs_validation(client_factory):
+    with client_factory() as client:
+        assert client.get("/api/usgs/imagery/20/0/0").status_code == 422
+        assert client.get("/api/usgs/imagery/2/0/4").status_code == 422
+
+
+def test_placeholder_is_fully_transparent():
+    import io
+
+    from PIL import Image
+
+    assert Image.open(io.BytesIO(PLACEHOLDER_PNG)).convert("RGBA").getpixel((0, 0))[3] == 0
+
+
+@respx.mock
+def test_usgs_missing_zoom_is_404(client_factory):
+    respx.get(f"{settings.usgs_imagery_url}/tile/17/54928/30047").mock(return_value=httpx.Response(404))
+    with client_factory() as client:
+        assert client.get("/api/usgs/imagery/17/54928/30047").status_code == 404

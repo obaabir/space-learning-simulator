@@ -24,6 +24,8 @@
 
 extern crate alloc;
 
+pub mod climate;
+pub mod comms;
 pub mod constants;
 pub mod coverage;
 pub mod elements;
@@ -31,11 +33,14 @@ pub mod environment;
 pub mod forces;
 pub mod frames;
 pub mod insertion;
+pub mod launch_vehicle;
 pub mod math;
 pub mod mission;
 pub mod oem;
 pub mod power;
 pub mod propagator;
+pub mod rendezvous;
+pub mod rocket_flight;
 pub mod sensors;
 pub mod time;
 pub mod vec3;

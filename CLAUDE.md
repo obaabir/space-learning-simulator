@@ -49,6 +49,31 @@ The initial 6–12 month milestone focuses on an end-to-end, high-impact satelli
 - **Historical Comparison**:
   - Historical replay of the **May–June 2022 Sylhet Floods** using real Sentinel-1 SAR water-mask data alongside current live GPM IMERG weather streams.
 
+### Story Campaign: "The Thaw" (`/story`)
+
+A narrative campaign that wraps real physics in fiction: two aliens trapped under mountain ice since ancient times are freed by future global warming, call their home world, and an invasion follows; humanity fights back with an interceptor rocket and a counter-agent probe.
+
+- **Rule:** the story is fiction, the mechanics are not. Every interactive chapter runs on tested `space_core` physics and shows its equation. Chapters about alien biology (DNA study, counter-agent) are **narrative only**; never model biology or weapons mechanics.
+- **Chapters → physics:**
+  | Chapter | Physics (module) | Reference |
+  |---|---|---|
+  | 1 The Thaw | Positive-degree-day glacier melt (`climate.rs`) | Hock 2003; IPCC AR6 SPM scenarios |
+  | 2 The Signal | Friis link budget, Eb/N0, light time (`comms.rs`) | SMAD ch. 16 |
+  | 3 The Thirst | Sea-level change Δh = −V/A_ocean (`climate.rs`) | Eakins & Sharman 2010 |
+  | 5 Intercept | Hohmann transfer, Clohessy–Wiltshire rendezvous in curvilinear LVLH, two-impulse targeting (`rendezvous.rs`) | Vallado §6.3, §6.8 |
+- **V&V:** `crates/space_core/tests/story.rs`. The CW plan is checked against full two-body propagation (4.0 m miss for a 10 km → 1.5 km approach).
+
+### Launch Site Explorer (`/launch-site`)
+
+Earth globe with a marker on the Texas Gulf coast; clicking it flies down to the **Corvane Gulf Launch Complex**, a launch site for **Corvane Aerospace**, a fictional SpaceX-class company (26.724°N, 97.48°W, undeveloped grassland in Kenedy County). `?view=site&focus=<id>` opens directly at the site.
+
+- **Never use real company names, logos or vehicle names** (SpaceX, Starship, Falcon, …). Vehicles are original designs (Halcyon super-heavy, Meridian medium-lift) with realistic dimensions; `launch_vehicle.rs` checks their T/W and Δv to LEO from the site latitude.
+- **Models are procedural:** `frontend/lib/launchsite/gltf.ts` writes GLB (lathe/box/beam + PBR materials) in the browser; `models.ts` defines each asset (metres, +Y up). No third-party 3D assets.
+- **Imagery:** NASA GIBS Blue Marble for the globe, USGS National Map orthoimagery (public domain, max z16 here) via `/api/usgs/imagery`. Missing USGS zoom levels return 404 so Cesium upsamples the parent tile.
+- **Model orientation:** CesiumJS treats glTF +Z as forward, so at heading 0 a model's +X points north. Models are authored with +X = east, +Z = south; `LaunchSiteView.tsx` adds `MODEL_HEADING_OFFSET` (90°) to every placement and the character. Collision rects in `character.ts` use the same east = x, north = −z mapping.
+- **Walk mode:** "Walk around" spawns an animated crew member (`lib/launchsite/character.ts`: procedural multi-node glTF with "walk"/"idle" animations, collision rects/circles, apron heights, jump under g = 9.81 m/s²). Controls: on-screen joystick (`Joystick.tsx`), WASD/arrows, Shift run, Space jump, drag to look, wheel to zoom.
+- **GPU caveat (Intel UHD / ANGLE D3D11):** globe shaders that receive shadows or use `enableLighting` fail silently and the Earth renders black. Keep `globe.shadows = ShadowMode.DISABLED`; models may cast and receive shadows among themselves.
+
 ---
 
 ## 4. Tech Stack & Directory Structure
@@ -60,7 +85,7 @@ The initial 6–12 month milestone focuses on an end-to-end, high-impact satelli
 │   ├── routers/             # Endpoints: GIBS tiles, IMERG precipitation, Sentinel-1 flood GeoJSON
 │   └── tests/               # Skyfield cross-validation tests
 ├── frontend/                # Next.js 14+ (App Router), TypeScript, CesiumJS, Tailwind CSS
-│   ├── components/          # Cesium viewer, Mission HUD, telemetry charts, Socratic Tutor panel
+│   ├── components/          # Cesium viewer, Mission HUD, telemetry charts, Socratic Tutor panel; story/ chapters
 │   └── public/wasm/         # Compiled WebAssembly binary & JS bindings
 ├── data/                    # Static boundaries, Sylhet 2022 flood polygons, benchmark ephemerides
 ├── docker-compose.yml       # Orchestrates FastAPI backend and Redis tile cache

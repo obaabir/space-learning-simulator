@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from cache import DataGateway, DiskStore, HotCache
-from routers import floods, gibs, weather
+from routers import floods, game, gibs, usgs, weather
 from settings import settings
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -42,6 +42,20 @@ app.add_middleware(
 app.include_router(gibs.router)
 app.include_router(weather.router)
 app.include_router(floods.router)
+app.include_router(usgs.router)
+app.include_router(game.router)
+
+
+@app.get("/")
+async def root() -> dict:
+    """Landing response so opening the backend URL directly doesn't look like an error."""
+    return {
+        "service": "Space Learning Simulator API",
+        "status": "running",
+        "app": "http://localhost:3000",
+        "docs": "/docs",
+        "health": "/api/health",
+    }
 
 
 @app.get("/api/health")
